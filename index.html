@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>अंक ज्योतिष व मोबाइल नंबर चेक</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f6f7fb; margin: 0; padding: 20px; color: #1f2937; }
+    .box { max-width: 680px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    h1 { margin-top: 0; font-size: 24px; }
+    label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
+    input { width: 100%; padding: 11px 12px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    .btns { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button { padding: 11px 16px; border: 0; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 600; }
+    .primary { background: #1d4ed8; color: #fff; }
+    .secondary { background: #e2e8f0; color: #0f172a; }
+    .result { margin-top: 22px; padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; display: none; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .card { background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }
+    .num { font-size: 26px; font-weight: 700; color: #1d4ed8; }
+    .note { margin-top: 16px; font-size: 12px; color: #64748b; }
+    @media print { .btns, .note { display: none; } body { background: #fff; padding: 0; } .box { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>अंक ज्योतिष व मोबाइल नंबर मिनी-रिपोर्ट</h1>
+    <p>नाम, जन्मतिथि और मोबाइल नंबर डालकर तुरंत बेसिक अंक देखें।</p>
+
+    <label>पूरा नाम</label>
+    <input id="nameInput" type="text" placeholder="जैसे: दिनेश कुमार" />
+
+    <label>जन्मतिथि</label>
+    <input id="dobInput" type="date" />
+
+    <label>मोबाइल नंबर (10 अंक)</label>
+    <input id="mobileInput" type="tel" maxlength="15" placeholder="जैसे: 9876543210" />
+
+    <div class="btns">
+      <button class="primary" onclick="generateReport()">रिपोर्ट देखें</button>
+      <button class="secondary" onclick="window.print()">PDF / प्रिंट करें</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <h2 id="resTitle" style="margin-top:0;"></h2>
+      <div class="grid">
+        <div class="card"><div>मूलांक</div><div class="num" id="moolank">-</div></div>
+        <div class="card"><div>भाग्यांक</div><div class="num" id="bhagyank">-</div></div>
+        <div class="card"><div>मोबाइल अंक</div><div class="num" id="mobileank">-</div></div>
+      </div>
+      <p id="summaryText"></p>
+    </div>
+
+    <p class="note">अस्वीकरण: यह टूल केवल सामान्य जानकारी व मनोरंजन के उद्देश्य से है; इसे वित्तीय, कानूनी या चिकित्सीय सलाह न मानें।</p>
+  </div>
+
+  <script>
+    const traits = {
+      1: "नेतृत्व, आत्मविश्वास और नई शुरुआत की ऊर्जा।",
+      2: "संवेदनशीलता, तालमेल और रिश्तों को संभालने की क्षमता।",
+      3: "रचनात्मकता, संवाद कौशल और सीखने की ललक।",
+      4: "अनुशासन, मेहनत और सिस्टम बनाने की ताकत।",
+      5: "तेज़ निर्णय, व्यापारिक समझ और बदलाव अपनाने का गुण।",
+      6: "ज़िम्मेदारी, परिवार व सौंदर्य के प्रति झुकाव।",
+      7: "विश्लेषण, गहराई से सोचने और शोध की प्रवृत्ति।",
+      8: "महत्वाकांक्षा, धैर्य और बड़े लक्ष्य साधने की क्षमता।",
+      9: "सेवाभाव, साहस और लोगों को जोड़ने की ताकत।"
+    };
+
+    function reduceToSingle(numStr) {
+      let sum = numStr.replace(/\D/g, "").split("").reduce((a, b) => a + Number(b), 0);
+      if (sum === 0) return "-";
+      while (sum > 9) {
+        sum = String(sum).split("").reduce((a, b) => a + Number(b), 0);
+      }
+      return sum;
+    }
+
+    function generateReport() {
+      const name = document.getElementById("nameInput").value.trim() || "guest";
+      const dob = document.getElementById("dobInput").value;
+      const mobile = document.getElementById("mobileInput").value;
+
+      let moolank = "-";
+      let bhagyank = "-";
+      if (dob) {
+        const parts = dob.split("-"); // YYYY-MM-DD
+        moolank = reduceToSingle(parts[2]);
+        bhagyank = reduceToSingle(parts.join(""));
+      }
+      const mobileank = reduceToSingle(mobile);
+
+      document.getElementById("resTitle").textContent = name + " की संक्षिप्त रिपोर्ट";
+      document.getElementById("moolank").textContent = moolank;
+      document.getElementById("bhagyank").textContent = bhagyank;
+      document.getElementById("mobileank").textContent = mobileank;
+
+      const text = traits[bhagyank] || traits[moolank] || "कृपया जन्मतिथि या मोबाइल नंबर भरें।";
+      document.getElementById("summaryText").textContent = "मुख्य संकेत: " + text;
+      document.getElementById("resultBox").style.display = "block";
+    }
+  </script>
+</body>
+</html>
